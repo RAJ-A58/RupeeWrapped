@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 
 class Transaction(BaseModel):
-    """Normalized debit/credit transaction extracted from PDF, SMS, CSV, or demo."""
+    """Normalized debit/credit transaction extracted from PDF, SMS, CSV, AA JSON, or demo."""
 
     timestamp: datetime
     amount: float = Field(..., gt=0)
@@ -20,8 +20,37 @@ class Transaction(BaseModel):
     source: str = "manual"
 
 
+class MerchantRank(BaseModel):
+    """Leaderboard entry for top merchants."""
+
+    merchant: str
+    count: int
+    total_amount: float
+    share_pct: float
+
+
+class MonthlyPoint(BaseModel):
+    """Monthly spend aggregation for the 12-month sparkline."""
+
+    month: str
+    month_num: int
+    total_amount: float
+    tx_count: int
+    is_december: bool = False
+
+
+class TimeBucket(BaseModel):
+    """Time-of-day spending distribution."""
+
+    label: str
+    window: str
+    total_amount: float
+    tx_count: int
+    share_pct: float
+
+
 class AnomalyHighlight(BaseModel):
-    """Top ML-flagged outlier transaction."""
+    """ML-flagged outlier transaction."""
 
     merchant: str
     amount: float
@@ -30,6 +59,7 @@ class AnomalyHighlight(BaseModel):
     category: str
     reason: str
     anomaly_score: float
+    z_score: float = 0.0
 
 
 class SubscriptionTrap(BaseModel):
@@ -40,14 +70,17 @@ class SubscriptionTrap(BaseModel):
     annual_cost: float
     occurrences: int
     last_charged: str
+    next_expected: str = "Jan 2027"
 
 
 class SafetySummary(BaseModel):
-    """Lightweight privacy guarantee shown in the Wrapped report."""
+    """Lightweight privacy and prompt-safety guarantee shown in the Wrapped report."""
 
     pii_items_redacted: int = 0
     redacted_types: list[str] = Field(default_factory=list)
+    suspicious_memos_sanitized: int = 0
     math_verified_deterministically: bool = True
+    sample_before_mask: str = ""
     sample_redacted_note: str = ""
 
 
@@ -57,10 +90,12 @@ class WrappedMetrics(BaseModel):
     total_spent: float
     transaction_count: int
     average_tx: float
+    daily_average: float
     longest_zero_spend_streak_days: int
     top_merchant: str
     top_merchant_count: int
     top_merchant_total: float
+    top_merchants: list[MerchantRank] = Field(default_factory=list)
     top_category: str
     top_category_total: float
     december_total: float
@@ -68,12 +103,17 @@ class WrappedMetrics(BaseModel):
     winter_surge_multiplier: float
     peak_spend_hour: int
     late_night_spend_total: float
+    weekend_spend_share: float = 0.0
+    subscription_hygiene_score: int = 100
     archetype_title: str
     archetype_subtitle: str
     anomaly: Optional[AnomalyHighlight] = None
+    runner_up_anomaly: Optional[AnomalyHighlight] = None
     subscriptions: list[SubscriptionTrap] = Field(default_factory=list)
     potential_annual_savings: float = 0.0
     category_breakdown: dict[str, float] = Field(default_factory=dict)
+    monthly_series: list[MonthlyPoint] = Field(default_factory=list)
+    time_buckets: list[TimeBucket] = Field(default_factory=list)
 
 
 class StoryCopy(BaseModel):
@@ -90,11 +130,33 @@ class StoryCopy(BaseModel):
 
 
 class WrappedResponse(BaseModel):
-    """Complete API payload consumed by the 6-card Wrapped UI."""
+    """Complete API payload consumed by the 8-card Wrapped UI."""
 
     session_id: str
     source_type: str
+    bank_label: str = "UPI Statement"
     metrics: WrappedMetrics
     safety: SafetySummary
     story: StoryCopy
     stored_in_aws: bool = False
+
+
+class DemoRequest(BaseModel):
+    """Optional simulated Account Aggregator request parameters."""
+
+    bank_name: str = "HDFC Bank"
+
+
+class AskRequest(BaseModel):
+    """Follow-up question to the Strands Agent for a computed session."""
+
+    session_id: str
+    question: str = Field(..., min_length=2, max_length=300)
+
+
+class AskResponse(BaseModel):
+    """Verified answer from Strands Agent tools or deterministic fallback."""
+
+    session_id: str
+    provider_used: str
+    answer: str

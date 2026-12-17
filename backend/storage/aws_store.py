@@ -25,6 +25,16 @@ def _to_dynamo(value: Any) -> Any:
     return value
 
 
+def _from_dynamo(value: Any) -> Any:
+    if isinstance(value, Decimal):
+        return int(value) if value % 1 == 0 else float(value)
+    if isinstance(value, dict):
+        return {k: _from_dynamo(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_from_dynamo(v) for v in value]
+    return value
+
+
 def _aws_enabled() -> bool:
     return os.getenv("USE_AWS_STORAGE", "false").strip().lower() == "true"
 
@@ -38,7 +48,7 @@ def _boto_kwargs() -> dict[str, Any]:
 
 
 def save_wrapped_session(response: WrappedResponse) -> bool:
-    """Persist Wrapped result to DynamoDB (or memory fallback)."""
+    """Persist Wrapped result to DynamoDB & S3 (with memory fallback)."""
     payload = response.model_dump()
     _MEMORY_STORE[response.session_id] = payload
 
@@ -46,6 +56,7 @@ def save_wrapped_session(response: WrappedResponse) -> bool:
         return False
 
     table_name = os.getenv("DYNAMODB_TABLE", "rupee_wrapped_sessions")
+    region = os.getenv("AWS_REGION", "ap-south-1")
     try:
         dynamo = boto3.resource("dynamodb", **_boto_kwargs())
         existing = [t.name for t in dynamo.tables.all()]
@@ -53,7 +64,7 @@ def save_wrapped_session(response: WrappedResponse) -> bool:
             table = dynamo.create_table(
                 TableName=table_name,
                 KeySchema=[{"AttributeName": "session_id", "KeyType": "HASH"}],
-                AttributeDefinitions=[{"AttributeName": "session_id", "AttributeType": "S"}],
+                AttributeDefinitions=[{"AttributeName": "session_id", "KeyType": "S"}],
                 BillingMode="PAY_PER_REQUEST",
             )
             table.wait_until_exists()
@@ -66,10 +77,13 @@ def save_wrapped_session(response: WrappedResponse) -> bool:
         s3 = boto3.client("s3", **_boto_kwargs())
         buckets = [b["Name"] for b in s3.list_buckets().get("Buckets", [])]
         if bucket not in buckets:
-            s3.create_bucket(
-                Bucket=bucket,
-                CreateBucketConfiguration={"LocationConstraint": os.getenv("AWS_REGION", "ap-south-1")},
-            )
+            if region == "us-east-1":
+                s3.create_bucket(Bucket=bucket)
+            else:
+                s3.create_bucket(
+                    Bucket=bucket,
+                    CreateBucketConfiguration={"LocationConstraint": region},
+                )
         s3.put_object(
             Bucket=bucket,
             Key=f"sessions/{response.session_id}.json",
@@ -82,5 +96,23 @@ def save_wrapped_session(response: WrappedResponse) -> bool:
 
 
 def get_wrapped_session(session_id: str) -> dict[str, Any] | None:
-    """Fetch a previously computed Wrapped session."""
-    return _MEMORY_STORE.get(session_id)
+    """Fetch a previously computed Wrapped session from memory or DynamoDB."""
+    if session_id in _MEMORY_STORE:
+        return _MEMORY_STORE[session_id]
+
+    if not _aws_enabled():
+        return None
+
+    table_name = os.getenv("DYNAMODB_TABLE", "rupee_wrapped_sessions")
+    try:
+        dynamo = boto3.resource("dynamodb", **_boto_kwargs())
+        table = dynamo.Table(table_name)
+        resp = table.get_item(Key={"session_id": session_id})
+        item = resp.get("Item")
+        if item:
+            parsed = _from_dynamo(item)
+            _MEMORY_STORE[session_id] = parsed
+            return parsed
+    except (BotoCoreError, ClientError, Exception):
+        return None
+    return None

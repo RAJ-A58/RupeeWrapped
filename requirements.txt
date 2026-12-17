@@ -7,6 +7,7 @@ pdfplumber>=0.11.4
 scikit-learn>=1.5.2
 numpy>=2.1.0
 boto3>=1.35.0
+mangum>=0.18.0
 strands-agents[gemini,openai]>=0.1.0
 pytest>=8.3.0
 httpx>=0.27.0
