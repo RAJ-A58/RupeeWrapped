@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RupeeWrapped 2026 — Your AI Money Wrapped</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background: #07080f; color: #f8fafc; }
+    h1, h2, .display-font { font-family: 'Space Grotesk', sans-serif; }
+    .card-enter { animation: cardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- Landing / Input View -->
+  <main id="setup-view" class="w-full max-w-2xl bg-slate-900/90 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl">
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+        AWS Strands + ML · WinterHacks 2026
+      </span>
+      <span class="px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+        PII Masked Locally
+      </span>
+    </div>
+
+    <h1 class="text-3xl md:text-4xl font-bold tracking-tight bg-gradient-to-r from-emerald-300 via-cyan-300 to-fuchsia-400 bg-clip-text text-transparent">
+      RupeeWrapped 2026
+    </h1>
+    <p class="text-slate-300 mt-2 text-sm md:text-base">
+      Your Matiks-style Year-End Money Wrapped. Uncover winter spending spikes, ML anomalies, zero-spend streaks, and silent Jan-1 subscription traps.
+    </p>
+
+    <!-- Mode Tabs -->
+    <div class="grid grid-cols-3 gap-2 mt-6 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+      <button onclick="switchTab('demo')" id="tab-demo" class="tab-btn py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold bg-emerald-500 text-slate-950 transition">
+        1-Click Demo
+      </button>
+      <button onclick="switchTab('file')" id="tab-file" class="tab-btn py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-slate-300 hover:text-white transition">
+        Bank / UPI PDF
+      </button>
+      <button onclick="switchTab('sms')" id="tab-sms" class="tab-btn py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-slate-300 hover:text-white transition">
+        Paste UPI SMS
+      </button>
+    </div>
+
+    <!-- Tab 1: Simulated AA Demo -->
+    <section id="panel-demo" class="mt-5 space-y-4">
+      <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 text-sm text-slate-300">
+        Simulates an <strong class="text-white">RBI Account Aggregator</strong> fetch with ~145 realistic 2026 student UPI transactions (Zomato, Chai, fog cabs, a 9-day streak &amp; 3 Jan-1 subscriptions).
+      </div>
+      <button onclick="runDemo()" class="w-full py-3.5 rounded-2xl font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:opacity-95 transition shadow-lg">
+        Generate My 2026 Money Wrapped →
+      </button>
+    </section>
+
+    <!-- Tab 2: PDF / CSV Upload -->
+    <section id="panel-file" class="hidden mt-5 space-y-4">
+      <label class="block border-2 border-dashed border-slate-700 hover:border-cyan-400 rounded-2xl p-6 text-center cursor-pointer transition">
+        <input id="file-input" type="file" accept=".pdf,.csv,.txt" class="hidden" onchange="updateFileLabel()" />
+        <p id="file-label" class="text-sm text-slate-300">Drop or click to select a <strong class="text-white">PhonePe / Bank PDF or CSV</strong> statement</p>
+      </label>
+      <button onclick="runFile()" class="w-full py-3.5 rounded-2xl font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-indigo-400 hover:opacity-95 transition">
+        Analyze Statement Securely →
+      </button>
+    </section>
+
+    <!-- Tab 3: Raw SMS Paste -->
+    <section id="panel-sms" class="hidden mt-5 space-y-4">
+      <textarea id="sms-input" rows="5" class="w-full rounded-2xl bg-slate-950 border border-slate-800 p-3.5 text-xs md:text-sm text-slate-200 focus:outline-none focus:border-fuchsia-400" placeholder="Paste bank/UPI SMS alerts, one per line...&#10;Example:&#10;Rs. 340.00 debited via UPI on 14-12-2026 23:40 to VPA zomato@okaxis Ref 987654&#10;INR 649.00 debited on 11-12-2026 08:30 to Netflix India"></textarea>
+      <button onclick="runSms()" class="w-full py-3.5 rounded-2xl font-bold text-slate-950 bg-gradient-to-r from-fuchsia-400 to-amber-300 hover:opacity-95 transition">
+        Generate Wrapped from SMS →
+      </button>
+    </section>
+
+    <p id="status-msg" class="text-center text-xs text-rose-400 mt-4 min-h-4"></p>
+  </main>
+
+  <!-- 6-Card Wrapped Story Viewer -->
+  <section id="story-view" class="hidden w-full max-w-md flex flex-col items-center">
+    <div id="story-card" class="w-full rounded-3xl p-6 md:p-7 shadow-2xl border border-white/15 relative overflow-hidden min-h-[540px] flex flex-col justify-between">
+      <!-- Progress Bars -->
+      <div>
+        <div id="progress-bars" class="grid grid-cols-6 gap-1.5 mb-5"></div>
+        <div class="flex items-center justify-between text-xs opacity-85 mb-4">
+          <span id="card-tag" class="uppercase tracking-widest font-bold"></span>
+          <span id="pii-badge" class="px-2.5 py-0.5 rounded-full bg-black/30 border border-white/20 font-medium"></span>
+        </div>
+      </div>
+
+      <!-- Dynamic Slide Body -->
+      <div id="card-body" class="my-auto card-enter"></div>
+
+      <!-- Footer -->
+      <div class="pt-5 border-t border-white/15 flex items-center justify-between text-xs opacity-85">
+        <span>RupeeWrapped · 2026</span>
+        <span id="card-counter">1 / 6</span>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="w-full flex items-center justify-between gap-3 mt-4">
+      <button onclick="prevCard()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">← Prev</button>
+      <button onclick="downloadPoster()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold">Save PNG</button>
+      <button onclick="nextCard()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">Next →</button>
+    </div>
+    <button onclick="resetApp()" class="mt-3 text-xs text-slate-400 hover:text-white underline">Analyze another statement</button>
+  </section>
+
+  <script>
+    let wrappedData = null;
+    let currentCard = 0;
+
+    const CARD_THEMES = [
+      "bg-gradient-to-br from-emerald-950 via-slate-900 to-cyan-950",
+      "bg-gradient-to-br from-sky-950 via-indigo-950 to-slate-900",
+      "bg-gradient-to-br from-amber-950 via-orange-950 to-slate-900",
+      "bg-gradient-to-br from-rose-950 via-fuchsia-950 to-slate-900",
+      "bg-gradient-to-br from-violet-950 via-purple-950 to-slate-900",
+      "bg-gradient-to-br from-teal-950 via-emerald-900 to-slate-950"
+    ];
+
+    function switchTab(tab) {
+      ["demo", "file", "sms"].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? "tab-btn py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold bg-emerald-500 text-slate-950 transition"
+          : "tab-btn py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-slate-300 hover:text-white transition";
+      });
+      setStatus("");
+    }
+
+    function updateFileLabel() {
+      const f = document.getElementById("file-input").files[0];
+      document.getElementById("file-label").textContent = f ? `Selected: ${f.name}` : "Drop or click to select PDF/CSV";
+    }
+
+    function setStatus(msg, isErr = true) {
+      const el = document.getElementById("status-msg");
+      el.className = `text-center text-xs mt-4 min-h-4 ${isErr ? "text-rose-400" : "text-emerald-300"}`;
+      el.textContent = msg;
+    }
+
+    async function runDemo() {
+      setStatus("Running ML + Strands narrator...", false);
+      const res = await fetch("/api/demo", { method: "POST" });
+      handleResponse(res);
+    }
+
+    async function runSms() {
+      const raw = document.getElementById("sms-input").value.trim();
+      if (!raw) return setStatus("Paste at least one UPI SMS line first.");
+      setStatus("Parsing SMS + running ML engine...", false);
+      const res = await fetch("/api/analyze-text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ raw_text: raw })
+      });
+      handleResponse(res);
+    }
+
+    async function runFile() {
+      const f = document.getElementById("file-input").files[0];
+      if (!f) return setStatus("Select a PDF or CSV file first.");
+      setStatus("Extracting statement + masking PII...", false);
+      const fd = new FormData();
+      fd.append("file", f);
+      const res = await fetch("/api/analyze-file", { method: "POST", body: fd });
+      handleResponse(res);
+    }
+
+    async function handleResponse(res) {
+      const data = await res.json();
+      if (!res.ok) return setStatus(data.detail || "Failed to analyze transactions.");
+      wrappedData = data;
+      currentCard = 0;
+      document.getElementById("setup-view").classList.add("hidden");
+      document.getElementById("story-view").classList.remove("hidden");
+      renderCard();
+    }
+
+    function formatINR(num) {
+      return "₹" + Number(num || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    }
+
+    function buildSlides(d) {
+      const m = d.metrics;
+      const s = d.story;
+      const anom = m.anomaly;
+      const topSubs = m.subscriptions.slice(0, 3);
+      return [
+        {
+          tag: "2026 Money Pulse",
+          html: `
+            <p class="text-sm text-emerald-300 font-semibold">Total Tracked Flow</p>
+            <h2 class="text-5xl font-bold mt-2">${formatINR(m.total_spent)}</h2>
+            <p class="mt-4 text-slate-200 text-base leading-relaxed">${s.pulse_line}</p>
+            <div class="mt-6 grid grid-cols-2 gap-3">
+              <div class="bg-black/30 rounded-2xl p-3.5 border border-white/10">
+                <p class="text-xs text-slate-300">Transactions</p>
+                <p class="text-2xl font-bold mt-1">${m.transaction_count}</p>
+              </div>
+              <div class="bg-black/30 rounded-2xl p-3.5 border border-white/10">
+                <p class="text-xs text-slate-300">Zero-Spend Streak</p>
+                <p class="text-2xl font-bold mt-1 text-emerald-300">${m.longest_zero_spend_streak_days} days</p>
+              </div>
+            </div>`
+        },
+        {
+          tag: "December Winter Surge",
+          html: `
+            <p class="text-sm text-cyan-300 font-semibold">Cold-Wave Spend Index</p>
+            <h2 class="text-5xl font-bold mt-2">${m.winter_surge_multiplier.toFixed(1)}x</h2>
+            <p class="mt-4 text-slate-200 text-base leading-relaxed">${s.winter_line}</p>
+            <div class="mt-6 space-y-2.5 bg-black/30 rounded-2xl p-4 border border-white/10 text-sm">
+              <div class="flex justify-between"><span>December Spend</span><strong>${formatINR(m.december_total)}</strong></div>
+              <div class="flex justify-between"><span>Monthly Baseline</span><strong>${formatINR(m.monthly_baseline_avg)}</strong></div>
+              <div class="flex justify-between"><span>Late-Night (10PM–4AM)</span><strong>${formatINR(m.late_night_spend_total)}</strong></div>
+            </div>`
+        },
+        {
+          tag: "Top Obsession",
+          html: `
+            <p class="text-sm text-amber-300 font-semibold">Most Visited Merchant</p>
+            <h2 class="text-4xl font-bold mt-2">${m.top_merchant}</h2>
+            <p class="mt-4 text-slate-200 text-base leading-relaxed">${s.obsession_line}</p>
+            <div class="mt-6 grid grid-cols-2 gap-3">
+              <div class="bg-black/30 rounded-2xl p-3.5 border border-white/10">
+                <p class="text-xs text-slate-300">Checkouts</p>
+                <p class="text-2xl font-bold mt-1">${m.top_merchant_count}x</p>
+              </div>
+              <div class="bg-black/30 rounded-2xl p-3.5 border border-white/10">
+                <p class="text-xs text-slate-300">Top Category</p>
+                <p class="text-lg font-bold mt-1">${m.top_category}</p>
+              </div>
+            </div>`
+        },
+        {
+          tag: "ML Anomaly Spotlight",
+          html: `
+            <p class="text-sm text-rose-300 font-semibold">Flagged by IsolationForest</p>
+            <h2 class="text-4xl font-bold mt-2">${anom ? formatINR(anom.amount) : "All Calm"}</h2>
+            <p class="text-sm text-rose-200 mt-1">${anom ? `${anom.merchant} · ${anom.date_label} · ${anom.time_label}` : ""}</p>
+            <p class="mt-4 text-slate-200 text-base leading-relaxed">${s.anomaly_line}</p>
+            ${anom ? `<div class="mt-5 p-3.5 rounded-2xl bg-black/35 border border-rose-400/25 text-xs text-rose-100">Reason: ${anom.reason}</div>` : ""}`
+        },
+        {
+          tag: "Jan-1 Trap Radar",
+          html: `
+            <p class="text-sm text-violet-300 font-semibold">Silent Recurring Autopays</p>
+            <h2 class="text-4xl font-bold mt-2">${formatINR(m.potential_annual_savings)}/yr</h2>
+            <p class="mt-3 text-slate-200 text-sm leading-relaxed">${s.subscription_line}</p>
+            <div class="mt-4 space-y-2">
+              ${topSubs.length ? topSubs.map(sub => `
+                <div class="flex justify-between items-center bg-black/30 px-3.5 py-2.5 rounded-xl border border-white/10 text-sm">
+                  <span>${sub.merchant}</span>
+                  <strong>${formatINR(sub.monthly_amount)}/mo</strong>
+                </div>`).join("") : `<p class="text-xs text-slate-300">No monthly traps found.</p>`}
+            </div>`
+        },
+        {
+          tag: "2026 Money Archetype",
+          html: `
+            <p class="text-sm text-emerald-300 font-semibold">Your Official Persona</p>
+            <h2 class="text-3xl font-bold mt-2 leading-tight">${m.archetype_title}</h2>
+            <p class="mt-3 text-slate-200 text-sm leading-relaxed">${s.archetype_roast}</p>
+            <div class="mt-5 p-4 rounded-2xl bg-black/35 border border-emerald-400/25 text-xs space-y-1.5">
+              <p class="font-semibold text-emerald-300">2027 Power Move:</p>
+              <p class="text-slate-100">${s.action_tip}</p>
+              <p class="text-slate-400 pt-1">Privacy: ${d.safety.pii_items_redacted} PII tokens masked locally · Narrator: ${s.provider_used}</p>
+            </div>`
+        }
+      ];
+    }
+
+    function renderCard() {
+      const slides = buildSlides(wrappedData);
+      const slide = slides[currentCard];
+      const cardEl = document.getElementById("story-card");
+      cardEl.className = `w-full rounded-3xl p-6 md:p-7 shadow-2xl border border-white/15 relative overflow-hidden min-h-[540px] flex flex-col justify-between ${CARD_THEMES[currentCard]}`;
+
+      document.getElementById("card-tag").textContent = slide.tag;
+      document.getElementById("pii-badge").textContent = `${wrappedData.safety.pii_items_redacted} PII Masked`;
+      document.getElementById("card-counter").textContent = `${currentCard + 1} / ${slides.length}`;
+
+      const bodyEl = document.getElementById("card-body");
+      bodyEl.classList.remove("card-enter");
+      void bodyEl.offsetWidth;
+      bodyEl.classList.add("card-enter");
+      bodyEl.innerHTML = slide.html;
+
+      document.getElementById("progress-bars").innerHTML = slides.map((_, idx) =>
+        `<div class="h-1.5 rounded-full ${idx <= currentCard ? "bg-white" : "bg-white/25"}"></div>`
+      ).join("");
+    }
+
+    function nextCard() {
+      if (!wrappedData) return;
+      currentCard = (currentCard + 1) % 6;
+      renderCard();
+    }
+
+    function prevCard() {
+      if (!wrappedData) return;
+      currentCard = (currentCard + 5) % 6;
+      renderCard();
+    }
+
+    async function downloadPoster() {
+      const canvas = await html2canvas(document.getElementById("story-card"), { backgroundColor: null, scale: 2 });
+      const link = document.createElement("a");
+      link.download = `rupeewrapped-2026-card-${currentCard + 1}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function resetApp() {
+      document.getElementById("story-view").classList.add("hidden");
+      document.getElementById("setup-view").classList.remove("hidden");
+      setStatus("");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!wrappedData) return;
+      if (e.key === "ArrowRight") nextCard();
+      if (e.key === "ArrowLeft") prevCard();
+    });
+  </script>
+</body>
+</html>
