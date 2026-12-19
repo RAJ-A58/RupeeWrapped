@@ -7,32 +7,36 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
+  <canvas id="confetti-canvas"></canvas>
 
-  <!-- Landing / Multi-Source Input View -->
+  <!-- Landing / Multi-Source Money Vault -->
   <main id="setup-view" class="setup-shell">
-    <div class="badge-row">
-      <span class="pill pill-emerald">AWS Strands Agents + ML · WinterHacks 2026</span>
-      <span class="pill pill-indigo">0 PII Sent to LLM</span>
+    <div class="brand-bar">
+      <div class="brand-left">
+        <div class="rupee-coin">₹</div>
+        <span class="pill pill-gold">AWS Strands + ML · WinterHacks</span>
+      </div>
+      <span class="pill pill-mint">0 PII Exposed · Local Vault</span>
     </div>
 
     <h1 class="hero-title">RupeeWrapped 2026</h1>
     <p class="hero-sub">
-      Your interactive Year-End Money Wrapped. Uncover December cold-wave surges, zero-spend streaks, ML spending anomalies, and Jan-1 autopay traps.
+      Turn raw Indian UPI &amp; bank activity into an 8-card Year-End Wealth Story — surfacing cold-wave splurges, zero-spend streaks, ML anomalies, and Jan-1 autopay traps.
     </p>
 
     <!-- Clear 3-Step Flow -->
     <div class="steps-strip">
       <div class="step-box">
-        <div class="step-num">1 · Connect Data</div>
-        <div class="step-txt">Pick Demo, Bank PDF, or UPI SMS</div>
+        <div class="step-num">01 · Connect</div>
+        <div class="step-txt">Bank PDF, CSV, AA Demo, or SMS</div>
       </div>
       <div class="step-box">
-        <div class="step-num">2 · Mask &amp; Score</div>
-        <div class="step-txt">PII scrubbed + IsolationForest ML</div>
+        <div class="step-num">02 · Protect &amp; Score</div>
+        <div class="step-txt">PII Masked + IsolationForest ML</div>
       </div>
       <div class="step-box">
-        <div class="step-num">3 · Swipe &amp; Ask</div>
-        <div class="step-txt">8 story cards + PNG + Strands AI</div>
+        <div class="step-num">03 · Wealth Story</div>
+        <div class="step-txt">8 Cards + Metal PNG + Strands AI</div>
       </div>
     </div>
 
@@ -51,22 +55,31 @@
 
     <!-- Tab 1: Simulated RBI Account Aggregator Demo -->
     <section id="panel-demo" class="panel">
-      <div class="panel-card">
+      <div class="vault-panel">
         <div class="panel-header">
-          <span>Simulated RBI Account Aggregator (FIU Consent)</span>
-          <span class="tag-live">Instant 2026 Dataset</span>
+          <span>RBI Account Aggregator Consent Preview</span>
+          <span class="tag-live">Ready · 2026 Dataset</span>
         </div>
         <div class="bank-grid">
-          <button type="button" onclick="selectBank('HDFC Bank', this)" class="bank-btn active">HDFC Bank</button>
-          <button type="button" onclick="selectBank('SBI UPI', this)" class="bank-btn">SBI UPI</button>
-          <button type="button" onclick="selectBank('ICICI Bank', this)" class="bank-btn">ICICI Bank</button>
+          <button type="button" onclick="selectBank('HDFC Bank', this)" class="bank-btn active">
+            <span>HDFC Bank</span>
+            <span class="bank-sub">•••• 4821</span>
+          </button>
+          <button type="button" onclick="selectBank('SBI UPI', this)" class="bank-btn">
+            <span>SBI UPI</span>
+            <span class="bank-sub">•••• 9102</span>
+          </button>
+          <button type="button" onclick="selectBank('ICICI Bank', this)" class="bank-btn">
+            <span>ICICI Bank</span>
+            <span class="bank-sub">•••• 3319</span>
+          </button>
         </div>
         <p class="muted-note">
-          Loads ~152 realistic 2026 student UPI transactions across Jan–Dec: late-night winter cravings, a 10-day zero-spend streak, 3 recurring autopays, and masked PII.
+          One-time read-only simulation of ~152 Indian UPI transactions (Jan–Dec 2026): late-night winter orders, a 10-day zero-spend streak, 3 monthly autopays, and masked UPI IDs.
         </p>
       </div>
-      <button type="button" id="demo-cta" onclick="runDemo()" class="cta-btn cta-emerald">
-        Approve Consent &amp; Launch My 2026 Wrapped →
+      <button type="button" id="demo-cta" onclick="runDemo()" class="cta-btn cta-wealth">
+        Approve Consent &amp; Unlock 2026 Money Wrapped →
       </button>
     </section>
 
@@ -74,24 +87,25 @@
     <section id="panel-file" class="panel hidden">
       <label id="drop-zone" class="drop-zone">
         <input id="file-input" type="file" accept=".pdf,.csv,.json,.txt" class="hidden" onchange="updateFileLabel()" />
+        <div class="drop-icon">🏦</div>
         <p id="file-label" class="drop-title">
-          Drop or click to upload a <strong>PhonePe / GPay / Bank PDF</strong>, CSV, or AA JSON
+          Drop or click to upload a <strong>PhonePe / Paytm / Bank PDF</strong>, CSV, or AA JSON
         </p>
-        <p class="drop-sub">Processed in memory; UPI IDs &amp; account numbers masked before AI narration</p>
+        <p class="drop-sub">Parsed locally in memory; UPI IDs, PANs &amp; account numbers masked before AI narration</p>
       </label>
       <button type="button" id="file-cta" onclick="runFile()" class="cta-btn cta-cyan">
-        Analyze Statement Securely →
+        Decrypt Insights &amp; Launch Wrapped →
       </button>
     </section>
 
     <!-- Tab 3: Raw UPI SMS Paste -->
     <section id="panel-sms" class="panel hidden">
       <div class="sms-top">
-        <span>Works with HDFC, SBI, ICICI, Axis &amp; UPI SMS alerts</span>
+        <span>Supports HDFC, SBI, ICICI, Axis &amp; UPI SMS alerts</span>
         <button type="button" onclick="loadSampleSms()" class="link-btn">Fill Sample Indian SMS</button>
       </div>
       <textarea id="sms-input" class="sms-box" placeholder="Paste bank/UPI SMS alerts here...&#10;Rs. 240.00 debited via UPI on 14-12-2026 23:40 to VPA zomato@okaxis Ref 987654&#10;Dear UPI user A/C X4821 debited by 85.0 on date 15Dec26 trf to Chai Sutta Bar"></textarea>
-      <button type="button" id="sms-cta" onclick="runSms()" class="cta-btn cta-fuchsia">
+      <button type="button" id="sms-cta" onclick="runSms()" class="cta-btn cta-gold">
         Generate Wrapped from SMS →
       </button>
     </section>
@@ -99,33 +113,39 @@
     <p id="status-msg" class="status-msg status-err"></p>
   </main>
 
-  <!-- 8-Card Wrapped Story Viewer + Strands Coach -->
+  <!-- 8-Card Wrapped Story Viewer + Wealth Concierge -->
   <section id="story-view" class="story-shell hidden">
-    <div id="story-card" class="story-card theme-0">
-      <!-- Top Progress Bars & Header -->
-      <div class="story-top">
-        <div id="progress-bars" class="progress-grid"></div>
-        <div class="story-meta">
-          <span id="card-tag" class="card-tag"></span>
-          <div class="meta-right">
-            <span id="pii-badge" class="mini-pill"></span>
-            <button type="button" id="autoplay-btn" onclick="toggleAutoplay()" class="mini-pill mini-btn">Pause</button>
+    <div class="stage-row">
+      <button type="button" onclick="prevCard()" class="side-nav" title="Previous card">‹</button>
+
+      <div id="story-card" class="story-card theme-0">
+        <!-- Top Progress Bars & Header -->
+        <div class="story-top">
+          <div id="progress-bars" class="progress-grid"></div>
+          <div class="story-meta">
+            <span id="card-tag" class="card-tag"></span>
+            <div class="meta-right">
+              <span id="pii-badge" class="mini-pill"></span>
+              <button type="button" id="autoplay-btn" onclick="toggleAutoplay()" class="mini-pill mini-btn">Pause</button>
+            </div>
           </div>
+        </div>
+
+        <!-- Invisible Tap Zones -->
+        <div onclick="prevCard()" class="tap-left" title="Previous card"></div>
+        <div onclick="nextCard()" class="tap-right" title="Next card"></div>
+
+        <!-- Dynamic Slide Body -->
+        <div id="card-body" class="story-body card-enter"></div>
+
+        <!-- Card Footer -->
+        <div class="story-footer">
+          <span id="bank-footer">RupeeWrapped · 2026</span>
+          <span id="card-counter">1 / 8</span>
         </div>
       </div>
 
-      <!-- Invisible Tap Zones -->
-      <div onclick="prevCard()" class="tap-left" title="Previous card"></div>
-      <div onclick="nextCard()" class="tap-right" title="Next card"></div>
-
-      <!-- Dynamic Slide Body -->
-      <div id="card-body" class="story-body card-enter"></div>
-
-      <!-- Card Footer -->
-      <div class="story-footer">
-        <span id="bank-footer">RupeeWrapped · 2026</span>
-        <span id="card-counter">1 / 8</span>
-      </div>
+      <button type="button" onclick="nextCard()" class="side-nav" title="Next card">›</button>
     </div>
 
     <!-- Navigation & Export Controls -->
@@ -139,7 +159,7 @@
     <!-- Interactive Strands Agent Q&A Drawer -->
     <div class="qa-card">
       <div class="qa-head">
-        <span class="qa-title">Ask Your Wrapped AI (Strands Tools)</span>
+        <span class="qa-title">Ask Your Wealth AI (Strands Tools)</span>
         <span id="qa-provider" class="qa-provider"></span>
       </div>
       <div class="chip-row">
@@ -148,7 +168,7 @@
         <button type="button" onclick="askPreset('What was my weirdest spending anomaly?')" class="chip-btn">ML anomaly?</button>
       </div>
       <div class="qa-form">
-        <input id="ask-input" type="text" placeholder="Ask about your 2026 spend..." class="qa-input" onkeydown="if(event.key==='Enter') askQuestion()" />
+        <input id="ask-input" type="text" placeholder="Ask about your 2026 ₹ metrics..." class="qa-input" onkeydown="if(event.key==='Enter') askQuestion()" />
         <button type="button" onclick="askQuestion()" class="qa-send">Ask</button>
       </div>
       <p id="qa-answer" class="qa-answer hidden"></p>
