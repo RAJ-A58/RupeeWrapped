@@ -104,7 +104,7 @@ def generate_story_copy(metrics: WrappedMetrics) -> StoryCopy:
         return _fallback_story(metrics)
 
     system_prompt = (
-        "You are the witty Matiks-Wrapped / Spotify-Wrapped narrator for RupeeWrapped. "
+        "You are the witty Year-End Money Wrapped narrator for RupeeWrapped. "
         "You ONLY receive anonymized, PII-free aggregate numbers. Never invent numbers. "
         "Return strict JSON with keys: pulse_line, winter_line, obsession_line, "
         "anomaly_line, subscription_line, archetype_roast, action_tip. "

@@ -311,7 +311,7 @@ function buildSlides(d) {
     {
       tag: "2026 Money Archetype",
       html: `
-        <p class="kicker kicker-emerald">Your Official Matiks-Style Persona</p>
+        <p class="kicker kicker-emerald">Your Official 2026 Money Persona</p>
         <h2 class="med-stat">${escapeHtml(m.archetype_title)}</h2>
         <p class="lead-copy" style="font-size:13px;">${escapeHtml(s.archetype_roast)}</p>
         <div class="stat-grid-3">

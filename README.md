@@ -1,6 +1,6 @@
 # RupeeWrapped 2026
 
-**Your Matiks / Spotify-style Year-End Money Wrapped — powered by `scikit-learn` ML, local PII redaction, and AWS Strands Agents.**
+**Your interactive Year-End Money Wrapped — powered by `scikit-learn` ML, local PII redaction, and AWS Strands Agents.**
 
 Built for **AWS WinterHacks 2026**: turns messy Indian **Bank / PhonePe / GPay PDF statements**, **raw UPI SMS alerts**, **CSV**, **RBI Account Aggregator (AA) JSON**, or a **1-click Simulated AA Consent Demo** into an animated **8-card Wrapped story** with PNG poster export and tool-grounded Q&A.
 
@@ -8,7 +8,7 @@ Built for **AWS WinterHacks 2026**: turns messy Indian **Bank / PhonePe / GPay P
 - **Multi-Source Indian Parser (`backend/parsers/indian_finance.py`):** Handles multi-line PhonePe/GPay PDFs (`pdfplumber`), HDFC/SBI/ICICI SMS alerts, CSVs (filtering credits), and ReBIT AA JSON.
 - **ML & Deterministic Analytics (`backend/ml/insights.py`):**
   - 12-month **December Winter Surge** sparkline & cold-wave multiplier
-  - Matiks-style **Longest Zero-Spend Streak** & **Subscription Hygiene Score**
+  - **Longest Zero-Spend Streak** & **Subscription Hygiene Score**
   - `scikit-learn` **`IsolationForest`** anomaly spotlight with Z-score
   - Recurring monthly autopay detector + live **Jan-1 Trap Cancel Simulator**
 - **Local Privacy & Prompt-Safety (`backend/safety/pii_guard.py`):** Masks UPI IDs, phone numbers, account numbers, PANs, and neutralizes suspicious prompt-injection memos *before* AI narration.
