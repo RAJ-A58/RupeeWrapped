@@ -4,159 +4,157 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RupeeWrapped 2026 — AI Money Wrapped</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 md:p-6">
+<body>
 
   <!-- Landing / Multi-Source Input View -->
-  <main id="setup-view" class="w-full max-w-2xl bg-slate-900/90 backdrop-blur border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-      <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-        AWS Strands Agents + ML · WinterHacks 2026
-      </span>
-      <span class="px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-        0 PII Sent to LLM
-      </span>
+  <main id="setup-view" class="setup-shell">
+    <div class="badge-row">
+      <span class="pill pill-emerald">AWS Strands Agents + ML · WinterHacks 2026</span>
+      <span class="pill pill-indigo">0 PII Sent to LLM</span>
     </div>
 
-    <h1 class="text-3xl md:text-4xl font-bold tracking-tight bg-gradient-to-r from-emerald-300 via-cyan-300 to-fuchsia-400 bg-clip-text text-transparent">
-      RupeeWrapped 2026
-    </h1>
-    <p class="text-slate-300 mt-2 text-sm md:text-base">
-      Your Matiks-style Year-End Money Wrapped. Uncover December winter surges, zero-spend streaks, ML spending anomalies, and Jan-1 autopay traps — from real Indian PDFs or UPI SMS alerts.
+    <h1 class="hero-title">RupeeWrapped 2026</h1>
+    <p class="hero-sub">
+      Your Matiks-style Year-End Money Wrapped. Uncover December cold-wave surges, zero-spend streaks, ML spending anomalies, and Jan-1 autopay traps.
     </p>
 
+    <!-- Clear 3-Step Flow -->
+    <div class="steps-strip">
+      <div class="step-box">
+        <div class="step-num">1 · Connect Data</div>
+        <div class="step-txt">Pick Demo, Bank PDF, or UPI SMS</div>
+      </div>
+      <div class="step-box">
+        <div class="step-num">2 · Mask &amp; Score</div>
+        <div class="step-txt">PII scrubbed + IsolationForest ML</div>
+      </div>
+      <div class="step-box">
+        <div class="step-num">3 · Swipe &amp; Ask</div>
+        <div class="step-txt">8 story cards + PNG + Strands AI</div>
+      </div>
+    </div>
+
     <!-- Mode Tabs -->
-    <div class="grid grid-cols-3 gap-2 mt-6 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
-      <button onclick="switchTab('demo')" id="tab-demo" class="py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold bg-emerald-500 text-slate-950 transition">
+    <div class="tabs-bar">
+      <button type="button" onclick="switchTab('demo')" id="tab-demo" class="tab-btn active">
         AA Consent Demo
       </button>
-      <button onclick="switchTab('file')" id="tab-file" class="py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-slate-300 hover:text-white transition">
+      <button type="button" onclick="switchTab('file')" id="tab-file" class="tab-btn">
         PDF / CSV / JSON
       </button>
-      <button onclick="switchTab('sms')" id="tab-sms" class="py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-slate-300 hover:text-white transition">
+      <button type="button" onclick="switchTab('sms')" id="tab-sms" class="tab-btn">
         Paste UPI SMS
       </button>
     </div>
 
     <!-- Tab 1: Simulated RBI Account Aggregator Demo -->
-    <section id="panel-demo" class="mt-5 space-y-4">
-      <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
-        <div class="flex items-center justify-between text-xs text-slate-400">
+    <section id="panel-demo" class="panel">
+      <div class="panel-card">
+        <div class="panel-header">
           <span>Simulated RBI Account Aggregator (FIU Consent)</span>
-          <span class="text-emerald-400 font-medium">Instant 2026 Dataset</span>
+          <span class="tag-live">Instant 2026 Dataset</span>
         </div>
-        <div class="grid grid-cols-3 gap-2" id="bank-selector">
-          <button type="button" onclick="selectBank('HDFC Bank', this)" class="bank-btn py-2 px-3 rounded-xl text-xs font-semibold border border-emerald-400 bg-emerald-500/15 text-emerald-200">
-            HDFC Bank
-          </button>
-          <button type="button" onclick="selectBank('SBI UPI', this)" class="bank-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500">
-            SBI UPI
-          </button>
-          <button type="button" onclick="selectBank('ICICI Bank', this)" class="bank-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500">
-            ICICI Bank
-          </button>
+        <div class="bank-grid">
+          <button type="button" onclick="selectBank('HDFC Bank', this)" class="bank-btn active">HDFC Bank</button>
+          <button type="button" onclick="selectBank('SBI UPI', this)" class="bank-btn">SBI UPI</button>
+          <button type="button" onclick="selectBank('ICICI Bank', this)" class="bank-btn">ICICI Bank</button>
         </div>
-        <p class="text-xs text-slate-400">
-          Includes ~150 transactions across Jan–Dec 2026: cold-wave cravings, a 9-day zero-spend streak, 3 recurring autopays, and masked UPI IDs.
+        <p class="muted-note">
+          Loads ~152 realistic 2026 student UPI transactions across Jan–Dec: late-night winter cravings, a 10-day zero-spend streak, 3 recurring autopays, and masked PII.
         </p>
       </div>
-      <button onclick="runDemo()" class="w-full py-3.5 rounded-2xl font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:opacity-95 transition shadow-lg">
+      <button type="button" id="demo-cta" onclick="runDemo()" class="cta-btn cta-emerald">
         Approve Consent &amp; Launch My 2026 Wrapped →
       </button>
     </section>
 
     <!-- Tab 2: PDF / CSV / AA JSON Upload -->
-    <section id="panel-file" class="hidden mt-5 space-y-4">
-      <label id="drop-zone" class="block border-2 border-dashed border-slate-700 hover:border-cyan-400 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-950/60">
+    <section id="panel-file" class="panel hidden">
+      <label id="drop-zone" class="drop-zone">
         <input id="file-input" type="file" accept=".pdf,.csv,.json,.txt" class="hidden" onchange="updateFileLabel()" />
-        <p id="file-label" class="text-sm text-slate-300">
-          Drop or click to upload a <strong class="text-white">PhonePe / GPay / Bank PDF</strong>, CSV, or AA JSON
+        <p id="file-label" class="drop-title">
+          Drop or click to upload a <strong>PhonePe / GPay / Bank PDF</strong>, CSV, or AA JSON
         </p>
-        <p class="text-xs text-slate-500 mt-1">Processed in memory; UPI IDs &amp; account numbers masked before AI narration</p>
+        <p class="drop-sub">Processed in memory; UPI IDs &amp; account numbers masked before AI narration</p>
       </label>
-      <button onclick="runFile()" class="w-full py-3.5 rounded-2xl font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-indigo-400 hover:opacity-95 transition">
+      <button type="button" id="file-cta" onclick="runFile()" class="cta-btn cta-cyan">
         Analyze Statement Securely →
       </button>
     </section>
 
     <!-- Tab 3: Raw UPI SMS Paste -->
-    <section id="panel-sms" class="hidden mt-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <span class="text-xs text-slate-400">Works with HDFC, SBI, ICICI, Axis &amp; UPI SMS alerts</span>
-        <button type="button" onclick="loadSampleSms()" class="text-xs font-semibold text-fuchsia-300 hover:text-fuchsia-200 underline">
-          Fill Sample Indian SMS
-        </button>
+    <section id="panel-sms" class="panel hidden">
+      <div class="sms-top">
+        <span>Works with HDFC, SBI, ICICI, Axis &amp; UPI SMS alerts</span>
+        <button type="button" onclick="loadSampleSms()" class="link-btn">Fill Sample Indian SMS</button>
       </div>
-      <textarea id="sms-input" rows="5" class="w-full rounded-2xl bg-slate-950 border border-slate-800 p-3.5 text-xs md:text-sm text-slate-200 focus:outline-none focus:border-fuchsia-400" placeholder="Paste bank/UPI SMS alerts here...&#10;Rs. 240.00 debited via UPI on 14-12-2026 23:40 to VPA zomato@okaxis Ref 987654&#10;Dear UPI user A/C X4821 debited by 85.0 on date 15Dec26 trf to Chai Sutta Bar"></textarea>
-      <button onclick="runSms()" class="w-full py-3.5 rounded-2xl font-bold text-slate-950 bg-gradient-to-r from-fuchsia-400 to-amber-300 hover:opacity-95 transition">
+      <textarea id="sms-input" class="sms-box" placeholder="Paste bank/UPI SMS alerts here...&#10;Rs. 240.00 debited via UPI on 14-12-2026 23:40 to VPA zomato@okaxis Ref 987654&#10;Dear UPI user A/C X4821 debited by 85.0 on date 15Dec26 trf to Chai Sutta Bar"></textarea>
+      <button type="button" id="sms-cta" onclick="runSms()" class="cta-btn cta-fuchsia">
         Generate Wrapped from SMS →
       </button>
     </section>
 
-    <p id="status-msg" class="text-center text-xs text-rose-400 mt-4 min-h-4"></p>
+    <p id="status-msg" class="status-msg status-err"></p>
   </main>
 
   <!-- 8-Card Wrapped Story Viewer + Strands Coach -->
-  <section id="story-view" class="hidden w-full max-w-md flex flex-col items-center">
-    <div id="story-card" class="poster-noise w-full rounded-3xl p-6 md:p-7 shadow-2xl border border-white/15 relative overflow-hidden min-h-[560px] flex flex-col justify-between select-none">
+  <section id="story-view" class="story-shell hidden">
+    <div id="story-card" class="story-card theme-0">
       <!-- Top Progress Bars & Header -->
-      <div class="relative z-20">
-        <div id="progress-bars" class="grid grid-cols-8 gap-1 mb-4"></div>
-        <div class="flex items-center justify-between gap-2 text-xs opacity-90 mb-3">
-          <span id="card-tag" class="uppercase tracking-widest font-bold text-[11px]"></span>
-          <div class="flex items-center gap-2">
-            <span id="pii-badge" class="px-2.5 py-0.5 rounded-full bg-black/35 border border-white/20 font-medium text-[11px]"></span>
-            <button type="button" id="autoplay-btn" onclick="toggleAutoplay()" class="px-2 py-0.5 rounded-full bg-black/35 border border-white/20 text-[11px] hover:bg-black/60">
-              Pause
-            </button>
+      <div class="story-top">
+        <div id="progress-bars" class="progress-grid"></div>
+        <div class="story-meta">
+          <span id="card-tag" class="card-tag"></span>
+          <div class="meta-right">
+            <span id="pii-badge" class="mini-pill"></span>
+            <button type="button" id="autoplay-btn" onclick="toggleAutoplay()" class="mini-pill mini-btn">Pause</button>
           </div>
         </div>
       </div>
 
-      <!-- Invisible Tap Zones on sides (keep interactive elements above z-20!) -->
-      <div onclick="prevCard()" class="absolute inset-y-20 left-0 w-1/4 z-10 cursor-pointer" title="Previous card"></div>
-      <div onclick="nextCard()" class="absolute inset-y-20 right-0 w-1/4 z-10 cursor-pointer" title="Next card"></div>
+      <!-- Invisible Tap Zones -->
+      <div onclick="prevCard()" class="tap-left" title="Previous card"></div>
+      <div onclick="nextCard()" class="tap-right" title="Next card"></div>
 
       <!-- Dynamic Slide Body -->
-      <div id="card-body" class="my-auto relative z-20 card-enter"></div>
+      <div id="card-body" class="story-body card-enter"></div>
 
       <!-- Card Footer -->
-      <div class="pt-4 border-t border-white/15 flex items-center justify-between text-xs opacity-85 relative z-20">
+      <div class="story-footer">
         <span id="bank-footer">RupeeWrapped · 2026</span>
         <span id="card-counter">1 / 8</span>
       </div>
     </div>
 
     <!-- Navigation & Export Controls -->
-    <div class="w-full grid grid-cols-4 gap-2 mt-4">
-      <button onclick="prevCard()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs md:text-sm font-semibold">← Prev</button>
-      <button onclick="downloadPoster()" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs md:text-sm font-bold">Save PNG</button>
-      <button onclick="copyShareSummary()" class="py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs md:text-sm font-semibold">Copy Flex</button>
-      <button onclick="nextCard()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs md:text-sm font-semibold">Next →</button>
+    <div class="controls-grid">
+      <button type="button" onclick="prevCard()" class="ctrl-btn">← Prev</button>
+      <button type="button" onclick="downloadPoster()" class="ctrl-btn primary">Save PNG</button>
+      <button type="button" onclick="copyShareSummary()" class="ctrl-btn accent">Copy Flex</button>
+      <button type="button" onclick="nextCard()" class="ctrl-btn">Next →</button>
     </div>
 
     <!-- Interactive Strands Agent Q&A Drawer -->
-    <div class="w-full mt-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-cyan-300">Ask Your Wrapped AI (Strands Tools)</span>
-        <span id="qa-provider" class="text-[11px] text-slate-400"></span>
+    <div class="qa-card">
+      <div class="qa-head">
+        <span class="qa-title">Ask Your Wrapped AI (Strands Tools)</span>
+        <span id="qa-provider" class="qa-provider"></span>
       </div>
-      <div class="flex flex-wrap gap-1.5">
-        <button onclick="askPreset('Why did my December spend spike?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200">Why Dec spike?</button>
-        <button onclick="askPreset('Which subscriptions should I cancel before Jan 1?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200">Cancel traps?</button>
-        <button onclick="askPreset('What was my weirdest spending anomaly?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200">ML anomaly?</button>
+      <div class="chip-row">
+        <button type="button" onclick="askPreset('Why did my December spend spike?')" class="chip-btn">Why Dec spike?</button>
+        <button type="button" onclick="askPreset('Which subscriptions should I cancel before Jan 1?')" class="chip-btn">Cancel traps?</button>
+        <button type="button" onclick="askPreset('What was my weirdest spending anomaly?')" class="chip-btn">ML anomaly?</button>
       </div>
-      <div class="flex gap-2">
-        <input id="ask-input" type="text" placeholder="Ask about your 2026 spend..." class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400" onkeydown="if(event.key==='Enter') askQuestion()" />
-        <button onclick="askQuestion()" class="px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 text-xs font-bold hover:opacity-95">Ask</button>
+      <div class="qa-form">
+        <input id="ask-input" type="text" placeholder="Ask about your 2026 spend..." class="qa-input" onkeydown="if(event.key==='Enter') askQuestion()" />
+        <button type="button" onclick="askQuestion()" class="qa-send">Ask</button>
       </div>
-      <p id="qa-answer" class="text-xs text-slate-300 leading-relaxed hidden bg-slate-950/80 rounded-xl p-3 border border-slate-800"></p>
+      <p id="qa-answer" class="qa-answer hidden"></p>
     </div>
 
-    <button onclick="resetApp()" class="mt-3 text-xs text-slate-400 hover:text-white underline">Analyze another statement</button>
+    <button type="button" onclick="resetApp()" class="reset-link">Analyze another statement</button>
   </section>
 
   <script src="/static/app.js"></script>

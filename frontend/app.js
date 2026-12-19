@@ -7,47 +7,39 @@ let progressTick = 0;
 const AUTO_ADVANCE_MS = 6500;
 const TICK_MS = 100;
 
-const CARD_THEMES = [
-  "bg-gradient-to-br from-emerald-950 via-slate-900 to-cyan-950",
-  "bg-gradient-to-br from-sky-950 via-indigo-950 to-slate-900",
-  "bg-gradient-to-br from-amber-950 via-orange-950 to-slate-900",
-  "bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950",
-  "bg-gradient-to-br from-rose-950 via-fuchsia-950 to-slate-900",
-  "bg-gradient-to-br from-violet-950 via-purple-950 to-slate-900",
-  "bg-gradient-to-br from-slate-900 via-zinc-900 to-emerald-950",
-  "bg-gradient-to-br from-teal-950 via-emerald-900 to-slate-950"
-];
-
 function switchTab(tab) {
   ["demo", "file", "sms"].forEach((t) => {
     document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
     const btn = document.getElementById(`tab-${t}`);
-    btn.className = t === tab
-      ? "py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold bg-emerald-500 text-slate-950 transition"
-      : "py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-slate-300 hover:text-white transition";
+    btn.classList.toggle("active", t === tab);
   });
   setStatus("");
 }
 
 function selectBank(bank, btn) {
   selectedBank = bank;
-  document.querySelectorAll(".bank-btn").forEach((el) => {
-    el.className = "bank-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500";
-  });
-  btn.className = "bank-btn py-2 px-3 rounded-xl text-xs font-semibold border border-emerald-400 bg-emerald-500/15 text-emerald-200";
+  document.querySelectorAll(".bank-btn").forEach((el) => el.classList.remove("active"));
+  btn.classList.add("active");
 }
 
 function updateFileLabel() {
   const f = document.getElementById("file-input").files[0];
   document.getElementById("file-label").innerHTML = f
-    ? `Selected: <strong class="text-cyan-300">${escapeHtml(f.name)}</strong>`
-    : 'Drop or click to upload a <strong class="text-white">PhonePe / GPay / Bank PDF</strong>, CSV, or AA JSON';
+    ? `Selected: <strong style="color:#67e8f9">${escapeHtml(f.name)}</strong>`
+    : "Drop or click to upload a <strong>PhonePe / GPay / Bank PDF</strong>, CSV, or AA JSON";
 }
 
 function setStatus(msg, isErr = true) {
   const el = document.getElementById("status-msg");
-  el.className = `text-center text-xs mt-4 min-h-4 ${isErr ? "text-rose-400" : "text-emerald-300"}`;
+  el.className = `status-msg ${isErr ? "status-err" : "status-ok"}`;
   el.textContent = msg;
+}
+
+function setBusy(btnId, busy, busyLabel, normalLabel) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.disabled = busy;
+  btn.textContent = busy ? busyLabel : normalLabel;
 }
 
 function escapeHtml(str) {
@@ -74,35 +66,56 @@ async function loadSampleSms() {
 }
 
 async function runDemo() {
+  setBusy("demo-cta", true, "Generating Wrapped via Strands + ML...", "Approve Consent & Launch My 2026 Wrapped →");
   setStatus(`Connecting ${selectedBank} AA sandbox & running ML engine...`, false);
-  const res = await fetch("/api/demo", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ bank_name: selectedBank })
-  });
-  await handleResponse(res);
+  try {
+    const res = await fetch("/api/demo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ bank_name: selectedBank })
+    });
+    await handleResponse(res);
+  } catch {
+    setStatus("Network error while reaching backend.");
+  } finally {
+    setBusy("demo-cta", false, "", "Approve Consent & Launch My 2026 Wrapped →");
+  }
 }
 
 async function runSms() {
   const raw = document.getElementById("sms-input").value.trim();
   if (!raw) return setStatus("Paste at least one UPI SMS line first.");
+  setBusy("sms-cta", true, "Parsing SMS & Generating Wrapped...", "Generate Wrapped from SMS →");
   setStatus("Parsing SMS alerts & masking PII locally...", false);
-  const res = await fetch("/api/analyze-text", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ raw_text: raw })
-  });
-  await handleResponse(res);
+  try {
+    const res = await fetch("/api/analyze-text", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ raw_text: raw })
+    });
+    await handleResponse(res);
+  } catch {
+    setStatus("Network error while parsing SMS.");
+  } finally {
+    setBusy("sms-cta", false, "", "Generate Wrapped from SMS →");
+  }
 }
 
 async function runFile() {
   const f = document.getElementById("file-input").files[0];
   if (!f) return setStatus("Select a PDF, CSV, or AA JSON file first.");
+  setBusy("file-cta", true, "Extracting & Generating Wrapped...", "Analyze Statement Securely →");
   setStatus("Extracting statement & running ML + Strands narrator...", false);
-  const fd = new FormData();
-  fd.append("file", f);
-  const res = await fetch("/api/analyze-file", { method: "POST", body: fd });
-  await handleResponse(res);
+  try {
+    const fd = new FormData();
+    fd.append("file", f);
+    const res = await fetch("/api/analyze-file", { method: "POST", body: fd });
+    await handleResponse(res);
+  } catch {
+    setStatus("Network error while uploading file.");
+  } finally {
+    setBusy("file-cta", false, "", "Analyze Statement Securely →");
+  }
 }
 
 async function handleResponse(res) {
@@ -138,19 +151,18 @@ function renderMonthlyBars(series) {
   if (!series || !series.length) return "";
   const maxVal = Math.max(...series.map((p) => p.total_amount), 1);
   return `
-    <div class="mt-5 bg-black/30 rounded-2xl p-3.5 border border-white/10">
-      <div class="flex items-end justify-between gap-1 h-24">
+    <div class="chart-box">
+      <div class="chart-bars">
         ${series.map((p) => {
           const pct = Math.max(8, Math.round((p.total_amount / maxVal) * 100));
-          const barColor = p.is_december ? "bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.6)]" : "bg-white/35";
           return `
-            <div class="flex-1 flex flex-col items-center h-full justify-end">
-              <div class="w-full rounded-t-md bar-grow ${barColor}" style="height:${pct}%"></div>
-              <span class="text-[9px] mt-1 ${p.is_december ? "text-cyan-300 font-bold" : "text-slate-400"}">${p.month.slice(0, 1)}</span>
+            <div class="chart-col">
+              <div class="chart-bar ${p.is_december ? "dec" : ""}" style="height:${pct}%"></div>
+              <span class="chart-lbl ${p.is_december ? "dec" : ""}">${p.month.slice(0, 1)}</span>
             </div>`;
         }).join("")}
       </div>
-      <p class="text-[10px] text-slate-400 text-center mt-1.5">Jan → Dec 2026 Monthly Spend (Dec highlighted)</p>
+      <p class="tile-sub" style="text-align:center;margin-top:8px;">Jan → Dec 2026 Monthly Spend (Dec highlighted)</p>
     </div>`;
 }
 
@@ -167,57 +179,57 @@ function buildSlides(d) {
       tag: "2026 Money Pulse",
       onRender: () => animateCounter(document.getElementById("pulse-total"), m.total_spent, "₹", ""),
       html: `
-        <p class="text-sm text-emerald-300 font-semibold">Total Tracked Flow</p>
-        <h2 id="pulse-total" class="text-5xl font-bold mt-2">${formatINR(m.total_spent)}</h2>
-        <p class="mt-3 text-slate-200 text-sm leading-relaxed">${escapeHtml(s.pulse_line)}</p>
-        <div class="mt-5 grid grid-cols-2 gap-3">
-          <div class="bg-black/30 rounded-2xl p-3.5 border border-white/10">
-            <p class="text-xs text-slate-300">Transactions</p>
-            <p class="text-2xl font-bold mt-1">${m.transaction_count}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Avg ${formatINR(m.average_tx)} / tx</p>
+        <p class="kicker kicker-emerald">Total Tracked Flow</p>
+        <h2 id="pulse-total" class="big-stat">${formatINR(m.total_spent)}</h2>
+        <p class="lead-copy">${escapeHtml(s.pulse_line)}</p>
+        <div class="stat-grid-2">
+          <div class="glass-tile">
+            <p class="tile-label">Transactions</p>
+            <p class="tile-value">${m.transaction_count}</p>
+            <p class="tile-sub">Avg ${formatINR(m.average_tx)} / tx</p>
           </div>
-          <div class="bg-black/30 rounded-2xl p-3.5 border border-white/10">
-            <p class="text-xs text-slate-300">Zero-Spend Streak</p>
-            <p class="text-2xl font-bold mt-1 text-emerald-300">${m.longest_zero_spend_streak_days} days</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">${formatINR(m.daily_average)} / day</p>
+          <div class="glass-tile">
+            <p class="tile-label">Zero-Spend Streak</p>
+            <p class="tile-value" style="color:#6ee7b7">${m.longest_zero_spend_streak_days} days</p>
+            <p class="tile-sub">${formatINR(m.daily_average)} / day</p>
           </div>
         </div>`
     },
     {
       tag: "December Winter Surge",
       html: `
-        <p class="text-sm text-cyan-300 font-semibold">Cold-Wave Spend Index</p>
-        <h2 class="text-5xl font-bold mt-2">${m.winter_surge_multiplier.toFixed(1)}x</h2>
-        <p class="mt-2.5 text-slate-200 text-sm leading-relaxed">${escapeHtml(s.winter_line)}</p>
+        <p class="kicker kicker-cyan">Cold-Wave Spend Index</p>
+        <h2 class="big-stat">${m.winter_surge_multiplier.toFixed(1)}x</h2>
+        <p class="lead-copy">${escapeHtml(s.winter_line)}</p>
         ${renderMonthlyBars(m.monthly_series)}
-        <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
-          <div class="bg-black/30 rounded-xl p-2.5 border border-white/10 flex justify-between">
-            <span class="text-slate-300">Dec Total</span><strong>${formatINR(m.december_total)}</strong>
+        <div class="stat-grid-2" style="margin-top:10px;">
+          <div class="row-card">
+            <span style="color:#cbd5e1">Dec Total</span><strong>${formatINR(m.december_total)}</strong>
           </div>
-          <div class="bg-black/30 rounded-xl p-2.5 border border-white/10 flex justify-between">
-            <span class="text-slate-300">Baseline</span><strong>${formatINR(m.monthly_baseline_avg)}</strong>
+          <div class="row-card">
+            <span style="color:#cbd5e1">Baseline</span><strong>${formatINR(m.monthly_baseline_avg)}</strong>
           </div>
         </div>`
     },
     {
       tag: "Top Obsessions",
       html: `
-        <p class="text-sm text-amber-300 font-semibold">Your 2026 Podium</p>
-        <h2 class="text-3xl font-bold mt-1">${escapeHtml(m.top_merchant)}</h2>
-        <p class="mt-2 text-slate-200 text-xs leading-relaxed">${escapeHtml(s.obsession_line)}</p>
-        <div class="mt-4 space-y-2">
+        <p class="kicker kicker-amber">Your 2026 Podium</p>
+        <h2 class="med-stat">${escapeHtml(m.top_merchant)}</h2>
+        <p class="lead-copy" style="font-size:13px;">${escapeHtml(s.obsession_line)}</p>
+        <div class="stack-list">
           ${(m.top_merchants || []).map((item, idx) => `
-            <div class="flex items-center justify-between bg-black/30 px-3.5 py-2.5 rounded-xl border border-white/10 text-xs">
-              <span><strong class="text-amber-300 mr-1.5">#${idx + 1}</strong> ${escapeHtml(item.merchant)} (${item.count}x)</span>
+            <div class="row-card">
+              <span><strong style="color:#fcd34d;margin-right:6px;">#${idx + 1}</strong> ${escapeHtml(item.merchant)} (${item.count}x)</span>
               <strong>${formatINR(item.total_amount)}</strong>
             </div>`).join("")}
         </div>
-        <div class="mt-4 space-y-2">
+        <div class="stack-list" style="margin-top:12px;">
           ${cats.map(([cat, amt]) => `
-            <div>
-              <div class="flex justify-between text-[11px] mb-1"><span>${escapeHtml(cat)}</span><span>${formatINR(amt)}</span></div>
-              <div class="h-1.5 rounded-full bg-white/15 overflow-hidden">
-                <div class="h-full rounded-full bg-amber-400" style="width:${Math.max(8, Math.round((amt / maxCat) * 100))}%"></div>
+            <div class="meter-wrap">
+              <div class="meter-top"><span>${escapeHtml(cat)}</span><span>${formatINR(amt)}</span></div>
+              <div class="meter-track">
+                <div class="meter-fill" style="width:${Math.max(8, Math.round((amt / maxCat) * 100))}%"></div>
               </div>
             </div>`).join("")}
         </div>`
@@ -225,18 +237,18 @@ function buildSlides(d) {
     {
       tag: "Clockwork Rhythm",
       html: `
-        <p class="text-sm text-sky-300 font-semibold">When Your UPI Fires</p>
-        <h2 class="text-4xl font-bold mt-1">${m.peak_spend_hour % 12 || 12}:00 ${m.peak_spend_hour < 12 ? "AM" : "PM"}</h2>
-        <p class="text-xs text-sky-200 mt-1">Peak Spending Hour · ${m.weekend_spend_share}% spent on weekends</p>
-        <div class="mt-5 space-y-2.5">
+        <p class="kicker kicker-sky">When Your UPI Fires</p>
+        <h2 class="big-stat" style="font-size:40px;">${m.peak_spend_hour % 12 || 12}:00 ${m.peak_spend_hour < 12 ? "AM" : "PM"}</h2>
+        <p class="tile-sub" style="color:#bae6fd;margin-top:4px;">Peak Spending Hour · ${m.weekend_spend_share}% on weekends</p>
+        <div class="stack-list">
           ${(m.time_buckets || []).map((b) => `
-            <div class="bg-black/30 rounded-xl p-2.5 border border-white/10">
-              <div class="flex justify-between text-xs mb-1">
-                <span><strong>${escapeHtml(b.label)}</strong> <span class="text-slate-400 text-[10px]">${escapeHtml(b.window)}</span></span>
+            <div class="glass-tile" style="padding:10px 12px;">
+              <div class="meter-top">
+                <span><strong>${escapeHtml(b.label)}</strong> <span style="color:#94a3b8;font-size:10px;">${escapeHtml(b.window)}</span></span>
                 <span>${formatINR(b.total_amount)} (${b.share_pct}%)</span>
               </div>
-              <div class="h-1.5 rounded-full bg-white/15 overflow-hidden">
-                <div class="h-full rounded-full bg-sky-400" style="width:${Math.max(4, b.share_pct)}%"></div>
+              <div class="meter-track">
+                <div class="meter-fill sky" style="width:${Math.max(4, b.share_pct)}%"></div>
               </div>
             </div>`).join("")}
         </div>`
@@ -244,17 +256,17 @@ function buildSlides(d) {
     {
       tag: "ML Anomaly Spotlight",
       html: `
-        <p class="text-sm text-rose-300 font-semibold">Flagged by scikit-learn IsolationForest</p>
-        <h2 class="text-4xl font-bold mt-2">${anom ? formatINR(anom.amount) : "All Calm"}</h2>
-        <p class="text-xs text-rose-200 mt-1">${anom ? `${escapeHtml(anom.merchant)} · ${anom.date_label} · ${anom.time_label}` : ""}</p>
-        <p class="mt-3 text-slate-200 text-sm leading-relaxed">${escapeHtml(s.anomaly_line)}</p>
+        <p class="kicker kicker-rose">Flagged by scikit-learn IsolationForest</p>
+        <h2 class="big-stat" style="font-size:42px;">${anom ? formatINR(anom.amount) : "All Calm"}</h2>
+        <p class="tile-sub" style="color:#fecdd3;margin-top:4px;">${anom ? `${escapeHtml(anom.merchant)} · ${anom.date_label} · ${anom.time_label}` : ""}</p>
+        <p class="lead-copy">${escapeHtml(s.anomaly_line)}</p>
         ${anom ? `
-          <div class="mt-4 p-3 rounded-2xl bg-black/35 border border-rose-400/25 text-xs space-y-1">
-            <div class="flex justify-between text-rose-200"><span>Z-Score Outlier</span><strong>+${anom.z_score}σ</strong></div>
-            <p class="text-slate-300">${escapeHtml(anom.reason)}</p>
+          <div class="glass-tile" style="margin-top:14px;border-color:rgba(251,113,133,0.3);">
+            <div class="meter-top" style="color:#fecdd3;"><span>Z-Score Outlier</span><strong>+${anom.z_score}σ</strong></div>
+            <p class="tile-sub" style="color:#e2e8f0;">${escapeHtml(anom.reason)}</p>
           </div>` : ""}
         ${runner ? `
-          <div class="mt-2.5 p-2.5 rounded-xl bg-black/25 border border-white/10 text-[11px] flex justify-between text-slate-300">
+          <div class="row-card" style="margin-top:10px;font-size:11px;color:#cbd5e1;">
             <span>Runner-up: ${escapeHtml(runner.merchant)} (${runner.date_label})</span>
             <strong>${formatINR(runner.amount)}</strong>
           </div>` : ""}`
@@ -262,64 +274,64 @@ function buildSlides(d) {
     {
       tag: "Jan-1 Trap Simulator",
       html: `
-        <p class="text-sm text-violet-300 font-semibold">Toggle Subscriptions to Cancel</p>
-        <h2 id="sim-savings" class="text-4xl font-bold mt-1">${formatINR(m.potential_annual_savings)}/yr</h2>
-        <p class="text-xs text-violet-200 mt-1">Hygiene Score: <strong>${m.subscription_hygiene_score}/100</strong></p>
-        <p class="mt-2 text-slate-200 text-xs leading-relaxed">${escapeHtml(s.subscription_line)}</p>
-        <div class="mt-3 space-y-2">
-          ${(m.subscriptions || []).length ? m.subscriptions.slice(0, 4).map((sub, idx) => `
-            <label class="flex justify-between items-center bg-black/35 px-3 py-2.5 rounded-xl border border-white/15 text-xs cursor-pointer hover:border-violet-300">
-              <span class="flex items-center gap-2">
-                <input type="checkbox" checked class="sub-toggle accent-violet-400" data-annual="${sub.annual_cost}" onchange="recalcSubSavings()" />
-                <span>${escapeHtml(sub.merchant)} <span class="text-[10px] text-slate-400">(Next: ${escapeHtml(sub.next_expected)})</span></span>
+        <p class="kicker kicker-violet">Toggle Subscriptions to Cancel</p>
+        <h2 id="sim-savings" class="big-stat" style="font-size:40px;">${formatINR(m.potential_annual_savings)}/yr</h2>
+        <p class="tile-sub" style="color:#ddd6fe;margin-top:4px;">Hygiene Score: <strong>${m.subscription_hygiene_score}/100</strong></p>
+        <p class="lead-copy" style="font-size:13px;">${escapeHtml(s.subscription_line)}</p>
+        <div class="stack-list">
+          ${(m.subscriptions || []).length ? m.subscriptions.slice(0, 4).map((sub) => `
+            <label class="row-card sub-label">
+              <span class="sub-left">
+                <input type="checkbox" checked class="sub-toggle" data-annual="${sub.annual_cost}" onchange="recalcSubSavings()" />
+                <span>${escapeHtml(sub.merchant)} <span style="color:#94a3b8;font-size:10px;">(Next: ${escapeHtml(sub.next_expected)})</span></span>
               </span>
               <strong>${formatINR(sub.monthly_amount)}/mo</strong>
-            </label>`).join("") : `<p class="text-xs text-slate-300">No monthly traps found in this statement.</p>`}
+            </label>`).join("") : `<p class="muted-note">No monthly traps found in this statement.</p>`}
         </div>`
     },
     {
       tag: "Local Privacy & AI Safety",
       html: `
-        <p class="text-sm text-emerald-300 font-semibold">Redacted Before Strands Agent</p>
-        <h2 class="text-4xl font-bold mt-2">${d.safety.pii_items_redacted} PII Masked</h2>
-        <p class="text-xs text-emerald-200 mt-1">
-          ${d.safety.suspicious_memos_sanitized} Prompt-Injection Memo(s) Sanitized · 100% Deterministic Math
+        <p class="kicker kicker-emerald">Redacted Before Strands Agent</p>
+        <h2 class="big-stat" style="font-size:40px;">${d.safety.pii_items_redacted} PII Masked</h2>
+        <p class="tile-sub" style="color:#a7f3d0;margin-top:4px;">
+          ${d.safety.suspicious_memos_sanitized} Prompt-Injection Memo(s) Sanitized · Deterministic Math
         </p>
-        <div class="mt-4 space-y-2.5 text-xs">
-          <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-400/25">
-            <p class="text-[10px] uppercase tracking-wider text-rose-300 font-bold mb-1">Raw Note (Stays Local)</p>
-            <p class="text-slate-200 font-mono break-all">${escapeHtml(d.safety.sample_before_mask || "No note sample")}</p>
+        <div class="stack-list">
+          <div class="proof-box proof-raw">
+            <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#fda4af;font-weight:700;">Raw Note (Stays Local)</p>
+            <p class="mono-snip">${escapeHtml(d.safety.sample_before_mask || "No note sample")}</p>
           </div>
-          <div class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-400/30">
-            <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold mb-1">Sanitized Context</p>
-            <p class="text-slate-100 font-mono break-all">${escapeHtml(d.safety.sample_redacted_note || "0 raw notes exposed")}</p>
+          <div class="proof-box proof-safe">
+            <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#6ee7b7;font-weight:700;">Sanitized Context</p>
+            <p class="mono-snip">${escapeHtml(d.safety.sample_redacted_note || "0 raw notes exposed")}</p>
           </div>
         </div>`
     },
     {
       tag: "2026 Money Archetype",
       html: `
-        <p class="text-sm text-emerald-300 font-semibold">Your Official Matiks-Style Persona</p>
-        <h2 class="text-3xl font-bold mt-2 leading-tight">${escapeHtml(m.archetype_title)}</h2>
-        <p class="mt-2.5 text-slate-200 text-sm leading-relaxed">${escapeHtml(s.archetype_roast)}</p>
-        <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-          <div class="bg-black/30 rounded-xl p-2.5 border border-white/10">
-            <p class="text-[10px] text-slate-400">Streak</p>
-            <p class="text-base font-bold text-emerald-300">${m.longest_zero_spend_streak_days}d</p>
+        <p class="kicker kicker-emerald">Your Official Matiks-Style Persona</p>
+        <h2 class="med-stat">${escapeHtml(m.archetype_title)}</h2>
+        <p class="lead-copy" style="font-size:13px;">${escapeHtml(s.archetype_roast)}</p>
+        <div class="stat-grid-3">
+          <div class="glass-tile" style="text-align:center;padding:10px 8px;">
+            <p class="tile-label">Streak</p>
+            <p class="tile-value" style="font-size:17px;color:#6ee7b7;">${m.longest_zero_spend_streak_days}d</p>
           </div>
-          <div class="bg-black/30 rounded-xl p-2.5 border border-white/10">
-            <p class="text-[10px] text-slate-400">Dec Surge</p>
-            <p class="text-base font-bold text-cyan-300">${m.winter_surge_multiplier.toFixed(1)}x</p>
+          <div class="glass-tile" style="text-align:center;padding:10px 8px;">
+            <p class="tile-label">Dec Surge</p>
+            <p class="tile-value" style="font-size:17px;color:#67e8f9;">${m.winter_surge_multiplier.toFixed(1)}x</p>
           </div>
-          <div class="bg-black/30 rounded-xl p-2.5 border border-white/10">
-            <p class="text-[10px] text-slate-400">Hygiene</p>
-            <p class="text-base font-bold text-amber-300">${m.subscription_hygiene_score}/100</p>
+          <div class="glass-tile" style="text-align:center;padding:10px 8px;">
+            <p class="tile-label">Hygiene</p>
+            <p class="tile-value" style="font-size:17px;color:#fcd34d;">${m.subscription_hygiene_score}/100</p>
           </div>
         </div>
-        <div class="mt-4 p-3.5 rounded-2xl bg-black/35 border border-emerald-400/25 text-xs space-y-1">
-          <p class="font-semibold text-emerald-300">2027 Power Move:</p>
-          <p class="text-slate-100">${escapeHtml(s.action_tip)}</p>
-          <p class="text-[10px] text-slate-400 pt-1">AWS Storage: ${d.stored_in_aws ? "DynamoDB + S3" : "Local Mode"} · Agent: ${escapeHtml(s.provider_used)}</p>
+        <div class="glass-tile" style="margin-top:12px;border-color:rgba(52,211,153,0.3);">
+          <p style="font-size:12px;font-weight:700;color:#6ee7b7;">2027 Power Move</p>
+          <p style="font-size:12px;color:#f1f5f9;margin-top:4px;">${escapeHtml(s.action_tip)}</p>
+          <p style="font-size:10px;color:#94a3b8;margin-top:8px;">AWS Storage: ${d.stored_in_aws ? "DynamoDB + S3" : "Local Mode"} · Agent: ${escapeHtml(s.provider_used)}</p>
         </div>`
     }
   ];
@@ -336,7 +348,7 @@ function renderCard() {
   const slides = buildSlides(wrappedData);
   const slide = slides[currentCard];
   const cardEl = document.getElementById("story-card");
-  cardEl.className = `poster-noise w-full rounded-3xl p-6 md:p-7 shadow-2xl border border-white/15 relative overflow-hidden min-h-[560px] flex flex-col justify-between select-none ${CARD_THEMES[currentCard]}`;
+  cardEl.className = `story-card theme-${currentCard}`;
 
   document.getElementById("card-tag").textContent = slide.tag;
   document.getElementById("pii-badge").textContent = `${wrappedData.safety.pii_items_redacted} PII Masked`;
@@ -359,7 +371,7 @@ function updateProgressBars(total, currentPct) {
   let html = "";
   for (let i = 0; i < total; i++) {
     const w = i < currentCard ? 100 : (i === currentCard ? currentPct : 0);
-    html += `<div class="h-1.5 rounded-full bg-white/25 overflow-hidden"><div class="h-full bg-white story-progress-fill" style="width:${w}%"></div></div>`;
+    html += `<div class="progress-track"><div class="progress-fill" style="width:${w}%"></div></div>`;
   }
   container.innerHTML = html;
 }
@@ -371,9 +383,7 @@ function startAutoplayLoop() {
     progressTick += TICK_MS;
     const pct = Math.min(100, Math.round((progressTick / AUTO_ADVANCE_MS) * 100));
     updateProgressBars(8, pct);
-    if (progressTick >= AUTO_ADVANCE_MS) {
-      nextCard();
-    }
+    if (progressTick >= AUTO_ADVANCE_MS) nextCard();
   }, TICK_MS);
 }
 
@@ -394,15 +404,100 @@ function prevCard() {
   renderCard();
 }
 
-async function downloadPoster() {
-  const wasAuto = autoplayActive;
-  autoplayActive = false;
-  const canvas = await html2canvas(document.getElementById("story-card"), { backgroundColor: null, scale: 2 });
+function downloadPoster() {
+  if (!wrappedData) return;
+  const m = wrappedData.metrics;
+  const s = wrappedData.story;
+  const canvas = document.createElement("canvas");
+  canvas.width = 900;
+  canvas.height = 1120;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 900, 1120);
+  grad.addColorStop(0, "#042f2e");
+  grad.addColorStop(0.55, "#0f172a");
+  grad.addColorStop(1, "#3b0764");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 900, 1120);
+
+  ctx.fillStyle = "rgba(255,255,255,0.06)";
+  for (let x = 30; x < 900; x += 40) {
+    for (let y = 30; y < 1120; y += 40) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.fillStyle = "#6ee7b7";
+  ctx.font = "bold 24px sans-serif";
+  ctx.fillText("RUPEEWRAPPED 2026 · OFFICIAL POSTER", 64, 96);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 54px sans-serif";
+  ctx.fillText(m.archetype_title, 64, 178);
+
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "26px sans-serif";
+  wrapCanvasText(ctx, s.archetype_roast, 64, 240, 770, 36);
+
+  const tiles = [
+    ["TOTAL SPEND", formatINR(m.total_spent), "#6ee7b7"],
+    ["ZERO-SPEND STREAK", `${m.longest_zero_spend_streak_days} DAYS`, "#67e8f9"],
+    ["DECEMBER SURGE", `${m.winter_surge_multiplier.toFixed(1)}x`, "#fcd34d"],
+    ["TOP OBSESSION", m.top_merchant, "#f0abfc"]
+  ];
+  tiles.forEach(([lbl, val, col], idx) => {
+    const colIdx = idx % 2;
+    const rowIdx = Math.floor(idx / 2);
+    const x = 64 + colIdx * 395;
+    const y = 390 + rowIdx * 200;
+    ctx.fillStyle = "rgba(0,0,0,0.36)";
+    ctx.fillRect(x, y, 365, 170);
+    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.strokeRect(x, y, 365, 170);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText(lbl, x + 26, y + 52);
+    ctx.fillStyle = col;
+    ctx.font = "bold 44px sans-serif";
+    ctx.fillText(val, x + 26, y + 118);
+  });
+
+  ctx.fillStyle = "rgba(6, 78, 59, 0.5)";
+  ctx.fillRect(64, 830, 772, 160);
+  ctx.fillStyle = "#6ee7b7";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillText("2027 POWER MOVE", 92, 878);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "24px sans-serif";
+  wrapCanvasText(ctx, s.action_tip, 92, 920, 715, 32);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "20px sans-serif";
+  ctx.fillText(`${wrappedData.safety.pii_items_redacted} PII Masked Locally · AWS Strands + DynamoDB/S3`, 64, 1065);
+
   const link = document.createElement("a");
-  link.download = `rupeewrapped-2026-card-${currentCard + 1}.png`;
+  link.download = `rupeewrapped-2026-${wrappedData.session_id}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
-  autoplayActive = wasAuto;
+}
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = String(text || "").split(" ");
+  let line = "";
+  let curY = y;
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, curY);
+      line = w;
+      curY += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, x, curY);
 }
 
 async function copyShareSummary() {
@@ -466,14 +561,14 @@ const dropZone = document.getElementById("drop-zone");
 if (dropZone) {
   dropZone.addEventListener("dragover", (e) => {
     e.preventDefault();
-    dropZone.classList.add("border-cyan-400", "bg-slate-900");
+    dropZone.classList.add("drag-over");
   });
   dropZone.addEventListener("dragleave", () => {
-    dropZone.classList.remove("border-cyan-400", "bg-slate-900");
+    dropZone.classList.remove("drag-over");
   });
   dropZone.addEventListener("drop", (e) => {
     e.preventDefault();
-    dropZone.classList.remove("border-cyan-400", "bg-slate-900");
+    dropZone.classList.remove("drag-over");
     if (e.dataTransfer?.files?.length) {
       document.getElementById("file-input").files = e.dataTransfer.files;
       updateFileLabel();
