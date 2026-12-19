@@ -69,8 +69,8 @@ def _create_strands_model():
         return (
             GeminiModel(
                 client_args={"api_key": api_key},
-                model_id=os.getenv("GEMINI_MODEL_ID", "gemini-2.5-flash"),
-                params={"temperature": 0.6, "max_output_tokens": 600},
+                model_id=os.getenv("GEMINI_MODEL_ID", "gemini-3.5-flash-lite"),
+                params={"temperature": 0.6, "max_output_tokens": 800},
             ),
             "strands-gemini",
         )
