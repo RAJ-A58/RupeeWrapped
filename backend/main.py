@@ -107,7 +107,13 @@ async def analyze_file(file: UploadFile = File(...)) -> WrappedResponse:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
     if filename.endswith(".pdf"):
-        txs = parse_pdf_bytes(content)
+        try:
+            txs = parse_pdf_bytes(content)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=400,
+                detail="Could not read PDF (it may be password-protected). Open it in Chrome, Print -> Save as PDF to unlock, or upload CSV.",
+            ) from exc
         src = "pdf_statement"
     elif filename.endswith(".csv"):
         txs = parse_csv_bytes(content)
