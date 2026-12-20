@@ -8,6 +8,7 @@ from decimal import Decimal
 from typing import Any
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
 from backend.models import WrappedResponse
@@ -40,7 +41,10 @@ def _aws_enabled() -> bool:
 
 
 def _boto_kwargs() -> dict[str, Any]:
-    kwargs: dict[str, Any] = {"region_name": os.getenv("AWS_REGION", "ap-south-1")}
+    kwargs: dict[str, Any] = {
+        "region_name": os.getenv("AWS_REGION", "ap-south-1"),
+        "config": Config(connect_timeout=2, read_timeout=5, retries={"max_attempts": 1}),
+    }
     endpoint = os.getenv("AWS_ENDPOINT_URL", "").strip()
     if endpoint:
         kwargs["endpoint_url"] = endpoint
