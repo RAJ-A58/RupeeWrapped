@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from decimal import Decimal
 from typing import Any
@@ -65,15 +66,14 @@ def save_wrapped_session(response: WrappedResponse) -> bool:
         dynamo = boto3.resource("dynamodb", **_boto_kwargs())
         existing = [t.name for t in dynamo.tables.all()]
         if table_name not in existing:
-            table = dynamo.create_table(
+            dynamo.meta.client.create_table(
                 TableName=table_name,
                 KeySchema=[{"AttributeName": "session_id", "KeyType": "HASH"}],
-                AttributeDefinitions=[{"AttributeName": "session_id", "KeyType": "S"}],
+                AttributeDefinitions=[{"AttributeName": "session_id", "AttributeType": "S"}],
                 BillingMode="PAY_PER_REQUEST",
             )
-            table.wait_until_exists()
-        else:
-            table = dynamo.Table(table_name)
+            dynamo.meta.client.get_waiter("table_exists").wait(TableName=table_name)
+        table = dynamo.Table(table_name)
 
         table.put_item(Item=_to_dynamo(payload))
 
@@ -95,7 +95,8 @@ def save_wrapped_session(response: WrappedResponse) -> bool:
             ContentType="application/json",
         )
         return True
-    except (BotoCoreError, ClientError, Exception):
+    except (BotoCoreError, ClientError, Exception) as exc:
+        logging.getLogger(__name__).warning("AWS storage save failed: %s", exc)
         return False
 
 
